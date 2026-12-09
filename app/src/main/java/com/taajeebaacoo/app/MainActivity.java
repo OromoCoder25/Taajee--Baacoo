@@ -2,187 +2,368 @@ package com.taajeebaacoo.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.*;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.app.AlertDialog;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
 public class MainActivity extends Activity {
 
-    int purple = Color.rgb(35, 25, 65);
-    int yellow = Color.rgb(255, 205, 50);
-
-    LinearLayout root;
-    TextView jokeView, countView;
-    Button favButton;
-
-    int current = 0;
-
-    SharedPreferences prefs;
-
-    String[] jokes = {
-
-        "Hiriyaan koo gym deeme. Guyyaa tokko qofa booda body builder ta'uu barbaade. 😂",
-        "Abbaan: Mana barumsaa maal baratte? Ilmi: Bilbila koo charge gochuu baradhe.",
-        "Isheen: Ati naaf urgaa gaarii qabdaa? Inni: Eeyyee, perfume koo maqaan isaa qarshii 5 dha.",
-        "Hiriyaan koo password isaa dagate. Bilbilli isaa illee isa hin beekne.",
-        "Ani hojii barbaada. Hojii barbaaduunis hojii natti ta'e.",
-        "Abbaan: Maaliif hin dubbifne? Ilmi: Kitaabni koo na hin dubbifne.",
-        "Isheen: Ati maaliif single? Inni: WiFi koo password qaba.",
-        "Hiriyaan koo millionaire ta'uu barbaada. Amma garuu qarshii 10 liqeeffata.",
-        "Ani nyaata qopheesse. Namni hundi mana keessaa bahe.",
-        "Abbaan: Bilbila kee kaa'i! Ilmi: Bilbilli koo na hin dhageenye.",
-        "Hiriyaan koo gym deeme. Guyyaa itti aanu siree irraa ka'uu dadhabe.",
-        "Isheen: Na jaallattaa? Inni: Battery koo 1% irra jira.",
-        "Ani ganama ka'uuf alarm shan kaa'e. Hundi isaanii na caalaa rafan.",
-        "Hiriyaan koo chef dha. Garuu bishaan bilcheessuun isa rakkisa.",
-        "Abbaan: Maaliif yeroo hunda bilbila ilaalla? Ilmi: Sa'aatii koo keessa jira.",
-        "Ani qarshii qusachuuf murteesse. Amma nyaata illee hin nyaadhu.",
-        "Hiriyaan koo singer dha. Garuu sareen mana isaa keessa baqatti.",
-        "Isheen: Ati nama romantic dha? Inni: Eeyyee, WiFi siif banuu danda'a.",
-        "Namni tokko gym deeme. Trainer: Maal barbaadda? Inni: Suuraa koo jijjiiruu.",
-        "Ani bilbila koo silent godhe. Amma namni hundi na waama.",
-        "Abbaan: Mana qulqulleessi! Ilmi: Google irratti barbaadaa?",
-        "Hiriyaan koo hojii online jalqabe. Amma online jira, hojii garuu hin qabu.",
-        "Isheen: Maaliif na hin bilbilne? Inni: Bilbilli koo na bira hin jiru.",
-        "Ani coffee dhuguuf deemee. Kaffaltiin isaa na dammaqse.",
-        "Hiriyaan koo football taphata. Garuu kubbaa isaa hin qabu.",
-        "Abbaan: Maaliif barumsa hin deemne? Ilmi: Barumsi na hin waamne.",
-        "Ani millionaire ta'uuf yaade. Hiriyyaan koo yaada koo liqeeffate.",
-        "Isheen: Ati maal nyaatta? Inni: Nyaata bilisaa.",
-        "Hiriyaan koo nama cimaa dha. Garuu mosquito isa sodaachisa.",
-        "Ani suuraa bareedaa kaase. Camera koo na galateeffate.",
-        "Abbaan: Maaliif hirriba dheeraa rafte? Ilmi: Abjuu koo xumuraa ture.",
-        "Hiriyaan koo konkolaataa qaba. Garuu boba'aan hin qabu.",
-        "Ani hojii barbaada. Hojii koo jalqabaa hirriba dha.",
-        "Isheen: Maaliif calliste? Inni: Data koo dhume.",
-        "Hiriyaan koo doctor ta'uu barbaada. Amma mataa isaa qofa qorata.",
-        "Abbaan: Mana keessaa maal hojjette? Ilmi: WiFi barbaade.",
-        "Ani nyaata bilisaa dhaga'e. Garuu teessoo hin arganne.",
-        "Hiriyaan koo millionaire dha. Qarshii isaa abjuu keessa qaba.",
-        "Isheen: Ati nama amanamaa dha? Inni: Password koo siif hin kennu.",
-        "Ani yeroo hunda gym nan deema. Garuu karaa isaa qofan beeka.",
-        "Abbaan: Maaliif bilbila kee hin deebifne? Ilmi: Bilbilli koo boqonnaa irra ture.",
-        "Hiriyaan koo barataa cimaa dha. Garuu exam isa sodaachisa.",
-        "Ani internet barbaade. Internetis na barbaade.",
-        "Isheen: Ati na yaadattaa? Inni: Battery koo 2% dha.",
-        "Hiriyaan koo nyaata jaallata. Nyaannis isa hin jaallatu.",
-        "Ani hirriba koo sirreessuuf sa'aatii kaa'e. Sa'aatiin na caalaa rafe.",
-        "Abbaan: Qarshiin kee eessa jira? Ilmi: Bankii keessa. Bankiin garuu na hin beekne.",
-        "Hiriyaan koo fitness nan jedha. Bilbilli isaa 1% irra jira.",
-        "Ani barumsa dubbisuuf taa'e. Kitaabni na ilaalee rafee.",
-        "Isheen: Ati maaliif na hin argine? Inni: Glass koo mana ture.",
-        "Hiriyaan koo hojii online hojjechuu barbaada. Amma hojii malee online jira.",
-        "Ani ganama ka'uuf waadaa gale. Ganamni garuu na hin amanne.",
-        "Abbaan: Maaliif qarshii hin qusanne? Ilmi: Suuqiin na waame.",
-        "Hiriyaan koo chef dha. Bishaan qofa bilcheessa.",
-        "Isheen: Ati maaliif na hin dhageenye? Inni: Earphone koo dhaga'aa ture.",
-        "Ani nyaata qopheesse. Sareen koo nyaata koo qopheeffate.",
-        "Hiriyaan koo billionaire ta'uu barbaada. Amma garuu zero dha.",
-        "Abbaan: Maaliif yeroo hunda kolfita? Ilmi: Fuula kee arge.",
-        "Ani password koo jijjiire. Amma ofii koo illee seenuu hin danda'u.",
-        "Hiriyaan koo singer dha. Sareen ollaa isaa fan isaa ti.",
-        "Isheen: Naaf maal fidde? Inni: Jaallala fi qarshii hin qabu.",
-        "Ani bilbila koo haaromse. Garuu jireenyi koo hin haaromfanne.",
-        "Abbaan: Maaliif hojii hin hojjanne? Ilmi: Hojii na hin filanne.",
-        "Hiriyaan koo qarshii qusata. Garuu suuqii arginaan qusannaan dhuma.",
-        "Ani nama cimaa ta'uu barbaada. Garuu sireen koo na hidhe.",
-        "Isheen: Ati nama gaarii dha? Inni: Maatii koo gaafadhu.",
-        "Hiriyaan koo konkolaataa bituuf jira. Amma miila isaa irratti imala.",
-        "Ani film ilaaluuf taa'e. Filmichi na ilaalee dhume.",
-        "Abbaan: Maaliif nyaata hin nyaanne? Ilmi: Suuraa isaa qofan ilaale.",
-        "Hiriyaan koo barataa cimaa dha. Exam garuu isa hin beekne.",
-        "Ani hojii barbaaduuf CV qopheesse. CV koo hojii argate, ani hin arganne.",
-        "Isheen: Ati na jaallattaa? Inni: WiFi koo siif kennuu danda'a.",
-        "Hiriyaan koo gym deeme. Amma daandii gym qofaan beekama.",
-        "Ani qarshii argadhe. Guyyaa itti aanu qarshiin na dhiise.",
-        "Abbaan: Bilbila kee cufi! Ilmi: Ani bilbila hin qabu, smartphone qaba.",
-        "Hiriyaan koo millionaire ta'uuf ka'e. Amma siree irraa ka'uu hin dandeenye.",
-        "Ani nyaata bituuf bahe. Qarshiin koo karaa irratti bade.",
-        "Isheen: Ati maal hojjetta? Inni: Hojii barbaada.",
-        "Hiriyaan koo nama beekamaa ta'uu barbaada. Amma sareen isaa isa beeka.",
-        "Abbaan: Maaliif yeroo hunda rafte? Ilmi: Hirribni koo na jaallata.",
-        "Ani gym deeme. Dumbbell na argee ofii isaatii ol ka'e.",
-        "Hiriyaan koo hojii qaba. Hojii isaa hirriba eeguu dha.",
-        "Isheen: Ati maaliif hin dhufne? Inni: Map koo na dogoggorse.",
-        "Ani bilbila koo silent godhe. Amma haati koo sirna alarm taate.",
-        "Abbaan: Qarshii meeqa qabda? Ilmi: Lakkoofsa isaa hin beeku, zero hedduu qaba.",
-        "Hiriyaan koo chef ta'uu barbaada. Garuu hanqaaquu cabsuu sodaata.",
-        "Ani barumsa dubbise. Garuu barumsi ana hin dubbifne.",
-        "Isheen: Maaliif yeroo hunda kolfita? Inni: Rakkoon koo na kolfisiisa.",
-        "Hiriyaan koo nama romantic dha. Rose bituuf bahee onion fide.",
-        "Ani hojii jalqabuuf murteesse. Hojii koo boru nan jalqaba.",
-        "Abbaan: Maaliif bilbila kee hin deebifne? Ilmi: Call koo dhume.",
-        "Hiriyaan koo football taphata. Kubbaa garuu yeroo hunda bade.",
-        "Ani millionaire ta'uu barbaada. Qarshiin koo garuu na hin deeggaru.",
-        "Isheen: Ati nama sportii jaallattu dha? Inni: TV irratti qofa.",
-        "Hiriyaan koo barumsa jaallata. Garuu exam isa hin jaallatu.",
-        "Ani nyaata qopheessuuf ka'e. Garuu nyaanni na qopheesse.",
-        "Abbaan: Maaliif mana hin qulqulleessine? Ilmi: Dustbin koo vacation irra jira.",
-        "Hiriyaan koo password isaa dagate. Amma bilbilli isaa nama biraa fakkaata.",
-        "Ani ganama ka'uuf waadaa gale. Amma galgala ta'e.",
-        "Isheen: Ati naaf maal kennita? Inni: Advice bilisaa.",
-        "Hiriyaan koo billionaire ta'uuf jira. Garuu qarshii busii hin qabu.",
-        "Ani hojii online jalqabe. Internet na dhiise.",
-        "Abbaan: Maaliif hirriba keessa kolfita? Ilmi: Abjuu koo keessatti qarshii qaba.",
-        "Hiriyaan koo nama cimaa dha. Garuu mosquito xiqqaan isa injifate.",
-        "Ani bilbila koo haaromse. Amma rakkoon isaa haaraa ta'e."
-
+    private final String[] jokes = {
+        "Hiriyaan koo gym deeme. Guyyaa tokko booda suuraa gym keessa kaasee profile godhate. Shaakalli isaa suuraa qofa ture!",
+        "Abbaan: Maaliif ganama hin kaatu? Ilmi: Hirriibni koo na jaallata; ani isa dhiisuu hin danda'u!",
+        "Hiriyaan koo bilbila isaa bade jedhe. Bilbilli isaa harkuma isaa keessa ture; flashlight barbaadaa ture!",
+        "Barsiisaan: Maaliif barumsa hin dubbisne? Barataan: Kitaabni koo naaf hin bilbille!",
+        "Hiriyaan koo millionaire ta'uu barbaada. Garuu qarshii 10 argannaan nyaata bitata!",
+        "Isheen: Ati naaf urgaa gaarii qabdaa? Inni: Eeyyee, soap koo qaalii dha!",
+        "Abbaan: Bilbila kee kaa'i! Ilmi: Bilbilli koo silent irra jira; na hin dhagahu!",
+        "Hiriyaan koo hojii barbaadaa jira. CV isaa keessatti muuxannoo hirriibaa waggaa 20 barreesse!",
+        "Barsiisaan: 2+2 meeqa? Barataan: Wi-Fi yoo jiraate 4; yoo hin jirre hin beeku!",
+        "Hiriyaan koo nyaata qopheesse. Nyaanni hin bilchaanne; inni garuu suuraa isaa Facebook irratti maxxanse!",
+        "Isheen: Ati nama romantikii dha? Inni: Eeyyee, data koo siif share nan godha!",
+        "Abbaan: Maaliif bilbila kee hin deebifne? Ilmi: Battery koo du'e; anis abdii kutadhe!",
+        "Hiriyaan koo hojii online hojjetaa jira. Garuu internetiin isaa yeroo hunda boqonnaa irra jira!",
+        "Barsiisaan: Maaliif yeroo hunda duubatti teessa? Barataan: Fuulduratti kufuun sodaadha!",
+        "Hiriyaan koo qormaataaf qophaa'e. Gaaffii jalqabaa argee, qormaanni isa qopheesse!",
+        "Isheen: Ati maaliif calliste? Inni: Yaada koo update gochaa jira!",
+        "Abbaan: Maaliif nyaata hin nyaanne? Ilmi: Nyaanni sun na ilaalaa jira; ani isa sodaadhe!",
+        "Hiriyaan koo konkolaataa bituu barbaada. Amma suuraa konkolaataa wallpaper godhateera!",
+        "Barsiisaan: Maaliif hojii manaa hin fidne? Barataan: Mana koo keessatti dhiise!",
+        "Hiriyaan koo yeroo hunda busy jedha. Garuu hojii isaa Facebook irratti online ta'uu qofa!",
+        "Isheen: Ati na yaadattaa? Inni: Eeyyee, password koo keessatti maqaa kee qaba!",
+        "Abbaan: Maaliif bilbila kee charge hin goone? Ilmi: Charger koo hojii irraa boqote!",
+        "Hiriyaan koo diet jalqabe. Fridge banachuun isaa qofa shaakala ta'e!",
+        "Barsiisaan: Maaliif barumsa hin hubanne? Barataan: Barumsi Afaan biraa natti dubbate!",
+        "Hiriyaan koo suuraa bareedaa kaase. Suuraan isaa bareeda; inni garuu camera duuba dhokate!",
+        "Isheen: Ati nama amanamaa dha? Inni: Eeyyee, alarm koo nan amana; garuu hin ka'u!",
+        "Hiriyaan koo qarshii qusachuu jalqabe. Guyyaa jalqabaa qarshii hunda sanduuqa bituuf baase!",
+        "Barsiisaan: Maaliif deebii hin kennine? Barataan: Deebiin koo network barbaada!",
+        "Hiriyaan koo singer ta'uu barbaada. Yeroo sirbu ollaan isaa volume gadi buusa!",
+        "Abbaan: Maaliif uffata kee hin dhiqne? Ilmi: Uffanni koo halluu isaa jaallata!",
+        "Maaliif hin deebiftu? ... internetiin na dhiise! 🤣"
     };
 
+    private final ArrayList<Integer> shown = new ArrayList<Integer>();
+    private final Set<String> favorites = new HashSet<String>();
+
+    private SharedPreferences prefs;
+    private TextView jokeText, countText;
+    private Button favoriteButton;
+    private int index = 0;
+    private boolean favoritesOnly = false;
+
     @Override
-    public void onCreate(Bundle b) {
-        super.onCreate(b);
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
 
-        prefs = getSharedPreferences("taajee", MODE_PRIVATE);
+        prefs = getSharedPreferences("taajee_baaco", MODE_PRIVATE);
+        favorites.addAll(prefs.getStringSet(
+            "favorites", new HashSet<String>()
+        ));
 
-        showHome();
+        showAllJokes();
+        buildScreen();
     }
 
-    GradientDrawable shape(int color) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(25);
-        return d;
+    private void buildScreen() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(20, 24, 20, 20);
+        root.setBackgroundColor(Color.rgb(25, 24, 45));
+
+        TextView title = new TextView(this);
+        title.setText("😂 TAAJEE BAACOO 😂");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(27);
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, Typeface.BOLD);
+        root.addView(title);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Qoosaa Afaan Oromoo • Dargaggootaaf");
+        subtitle.setTextColor(Color.LTGRAY);
+        subtitle.setTextSize(15);
+        subtitle.setGravity(Gravity.CENTER);
+        root.addView(subtitle);
+
+        countText = new TextView(this);
+        countText.setTextColor(Color.rgb(220, 205, 255));
+        countText.setGravity(Gravity.CENTER);
+        countText.setTextSize(15);
+
+        LinearLayout.LayoutParams cp =
+            new LinearLayout.LayoutParams(-1, -2);
+        cp.setMargins(0, 18, 0, 8);
+        root.addView(countText, cp);
+
+        ScrollView scroll = new ScrollView(this);
+
+        jokeText = new TextView(this);
+        jokeText.setTextColor(Color.WHITE);
+        jokeText.setTextSize(22);
+        jokeText.setGravity(Gravity.CENTER);
+        jokeText.setPadding(20, 30, 20, 30);
+        jokeText.setBackground(makeShape(
+            Color.rgb(48, 42, 72), 18
+        ));
+
+        scroll.addView(jokeText);
+        root.addView(scroll,
+            new LinearLayout.LayoutParams(-1, 0, 1));
+
+        favoriteButton = makeButton("♡ Jaallatamaa godhi");
+        root.addView(favoriteButton);
+
+        favoriteButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleFavorite();
+            }
+        });
+
+        LinearLayout nav = new LinearLayout(this);
+
+        Button previous = makeButton("← Duraa");
+        Button next = makeButton("Itti aanu →");
+
+        nav.addView(previous,
+            new LinearLayout.LayoutParams(0, -2, 1));
+        nav.addView(next,
+            new LinearLayout.LayoutParams(0, -2, 1));
+
+        root.addView(nav);
+
+        previous.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                move(-1);
+            }
+        });
+
+        next.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                move(1);
+            }
+        });
+
+        LinearLayout bottom = new LinearLayout(this);
+
+        Button favs = makeButton("♥ Jaallatamoo");
+        Button all = makeButton("Qoosaa hunda");
+        Button share = makeButton("Qoodi ↗");
+
+        bottom.addView(favs,
+            new LinearLayout.LayoutParams(0, -2, 1));
+        bottom.addView(all,
+            new LinearLayout.LayoutParams(0, -2, 1));
+        bottom.addView(share,
+            new LinearLayout.LayoutParams(0, -2, 1));
+
+        root.addView(bottom);
+
+        favs.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showFavorites();
+            }
+        });
+
+        all.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showAllJokes();
+            }
+        });
+
+        share.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareJoke();
+            }
+        });
+
+        setContentView(root);
+        refresh();
     }
 
-    TextView makeText(String s, int size, int color) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(15, 15, 15, 15);
-        return t;
+    private GradientDrawable makeShape(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(radius);
+        return shape;
     }
 
-    Button makeButton(String s) {
+    private Button makeButton(String label) {
         Button b = new Button(this);
-        b.setText(s);
-        b.setTextSize(14);
-        b.setAllCaps(false);
+        b.setText(label);
         b.setTextColor(Color.WHITE);
-        b.setBackground(shape(Color.rgb(90, 55, 150)));
+        b.setTextSize(13);
+        b.setAllCaps(false);
+        b.setBackground(makeShape(
+            Color.rgb(90, 55, 150), 25
+        ));
         return b;
     }
 
-    void addButton(LinearLayout row, Button b) {
-        LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(0, 55, 1);
-        p.setMargins(5, 5, 5, 5);
-        row.addView(b, p);
+    private void showAllJokes() {
+        shown.clear();
+
+        for (int i = 0; i < jokes.length; i++) {
+            shown.add(i);
+        }
+
+        favoritesOnly = false;
+        index = 0;
+
+        if (jokeText != null) {
+            refresh();
+        }
     }
 
-    void showHome() {
+    private void showFavorites() {
+        shown.clear();
 
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(15, 20,
+        for (int i = 0; i < jokes.length; i++) {
+            if (favorites.contains(String.valueOf(i))) {
+                shown.add(i);
+            }
+        }
+
+        favoritesOnly = true;
+        index = 0;
+        refresh();
+
+        if (shown.size() == 0) {
+            Toast.makeText(this,
+                "Amma qoosaan jaallatamoo hin jiru.",
+                Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void refresh() {
+        if (jokeText == null ||
+            countText == null ||
+            favoriteButton == null) {
+            return;
+        }
+
+        if (shown.size() == 0) {
+            jokeText.setText(
+                "Qoosaan asitti hin jiru. Qoosaa jaallatamaa tokko kuusi ykn qoosaa hunda bani."
+            );
+            countText.setText("0 / 0");
+            favoriteButton.setText("♡ Jaallatamaa godhi");
+            return;
+        }
+
+        if (index < 0) {
+            index = shown.size() - 1;
+        }
+
+        if (index >= shown.size()) {
+            index = 0;
+        }
+
+        int jokeId = shown.get(index);
+
+        jokeText.setText(jokes[jokeId]);
+        countText.setText(
+            (index + 1) + " / " + shown.size()
+        );
+
+        favoriteButton.setText(
+            favorites.contains(String.valueOf(jokeId))
+            ? "♥ Jaallatamoo keessaa baasi"
+            : "♡ Jaallatamaa godhi"
+        );
+    }
+
+    private void move(int amount) {
+        if (shown.size() == 0) {
+            return;
+        }
+
+        index += amount;
+
+        if (index < 0) {
+            index = shown.size() - 1;
+        }
+
+        if (index >= shown.size()) {
+            index = 0;
+        }
+
+        refresh();
+    }
+
+    private void toggleFavorite() {
+        if (shown.size() == 0) {
+            return;
+        }
+
+        int id = shown.get(index);
+        String key = String.valueOf(id);
+
+        if (favorites.contains(key)) {
+            favorites.remove(key);
+
+            Toast.makeText(this,
+                "Jaallatamoo keessaa ba'e",
+                Toast.LENGTH_SHORT).show();
+
+            if (favoritesOnly) {
+                shown.remove(index);
+
+                if (index >= shown.size()) {
+                    index = shown.size() - 1;
+                }
+            }
+
+        } else {
+            favorites.add(key);
+
+            Toast.makeText(this,
+                "Jaallatamoo keessatti kuufame",
+                Toast.LENGTH_SHORT).show();
+        }
+
+        prefs.edit()
+            .putStringSet("favorites",
+                new HashSet<String>(favorites))
+            .apply();
+
+        refresh();
+    }
+
+    private void shareJoke() {
+        if (shown.size() == 0) {
+            return;
+        }
+
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+
+        intent.putExtra(
+            Intent.EXTRA_TEXT,
+            jokes[shown.get(index)] +
+            "\n\n— Taajee Baacoo 😂"
+        );
+
+        startActivity(
+            Intent.createChooser(intent, "Qoosaa qoodi")
+        );
+    }
+    }
